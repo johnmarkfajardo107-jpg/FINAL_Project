@@ -25,4 +25,50 @@
 <div class="modal admin-modal" id="adminModal" role="dialog" aria-modal="true" hidden><button class="close-btn modal-close" data-close>×</button><p class="eyebrow">HOUSE MANAGEMENT</p><h3>Admin dashboard</h3><div id="adminContent"></div></div>
 <div class="modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle" hidden><button class="close-btn modal-close" data-close aria-label="Close">×</button><p class="eyebrow">YOUR OLD HOUSE ACCOUNT</p><h3 id="accountTitle">My account</h3><div id="accountContent"></div></div>
 <div class="modal" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle" hidden><button class="close-btn modal-close" data-close aria-label="Close">×</button><p class="eyebrow">RESTRICTED AREA</p><h3 id="adminLoginTitle">Admin access</h3><p class="tiny-note">Enter administrator credentials to access house management.</p><form id="adminLoginForm"><label>Admin email<input name="email" type="email" required autocomplete="username" placeholder="admin@oldhousecafe.com"></label><label>Password<input name="password" type="password" required autocomplete="current-password" placeholder="Administrator password"></label><button class="primary-btn full-btn" type="submit">Verify and continue</button><p class="form-message" id="adminLoginMessage" aria-live="polite"></p></form></div>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script>
+<script>
+/* Reliable header and shopping-bag controls, independent of the main app handlers. */
+(function () {
+  function openLayer(id) {
+    var backdrop = document.getElementById('modalBackdrop');
+    var drawer = document.getElementById('cartDrawer');
+    document.querySelectorAll('.modal').forEach(function (m) { m.hidden = true; });
+    if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+    if (backdrop) backdrop.hidden = false;
+    var panel = document.getElementById(id);
+    if (panel) panel.hidden = false;
+  }
+  function closeLayers() {
+    var backdrop = document.getElementById('modalBackdrop');
+    var drawer = document.getElementById('cartDrawer');
+    document.querySelectorAll('.modal').forEach(function (m) { m.hidden = true; });
+    if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+    if (backdrop) backdrop.hidden = true;
+  }
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest('button');
+    if (!target) return;
+    if (target.id === 'themeToggle') {
+      document.body.classList.toggle('dark');
+      try { localStorage.setItem('oh_theme', document.body.classList.contains('dark') ? 'dark' : 'light'); } catch (_) {}
+    } else if (target.id === 'cartOpen') {
+      var backdrop = document.getElementById('modalBackdrop');
+      var drawer = document.getElementById('cartDrawer');
+      if (backdrop) backdrop.hidden = false;
+      if (drawer) { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
+    } else if (target.id === 'accountBtn') {
+      var signedIn = false;
+      try { signedIn = !!JSON.parse(localStorage.getItem('oh_current')); } catch (_) {}
+      if (signedIn) {
+        if (typeof window.showAccount === 'function') window.showAccount();
+        else openLayer('accountModal');
+      } else {
+        openLayer('authModal');
+      }
+    } else if (target.hasAttribute('data-close')) {
+      closeLayers();
+    }
+  }, true);
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeLayers(); });
+})();
+</script></body></html>
