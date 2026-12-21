@@ -36,5 +36,14 @@ $('#themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStora
 $('#mobileMenu').onclick=()=>$('#mainNav').classList.toggle('show');$$('#mainNav a').forEach(a=>a.onclick=()=>$('#mainNav').classList.remove('show'));
 $('#contactForm').onsubmit=e=>{e.preventDefault();$('#contactMessage').textContent='Thank you! Your message has been recorded in this demo.';e.currentTarget.reset()};
 renderProducts();renderCart();updateAccount();
-// First-run demo admin. Change this password after first login; data is local to this browser.
-if(!users.some(u=>u.email==='admin@oldhousecafe.com')){users.push({name:'Cafe Admin',email:'admin@oldhousecafe.com',password:'admin123',role:'admin'});write('oh_users',users)}
+// Demo administrator account: normalize an older customer record with this reserved email.
+const demoAdmin=users.find(u=>String(u.email||'').trim().toLowerCase()==='admin@oldhousecafe.com');
+if(demoAdmin){
+  demoAdmin.name='Cafe Admin';
+  demoAdmin.email='admin@oldhousecafe.com';
+  demoAdmin.password='admin123';
+  demoAdmin.role='admin';
+}else{
+  users.push({name:'Cafe Admin',email:'admin@oldhousecafe.com',password:'admin123',role:'admin'});
+}
+write('oh_users',users);
